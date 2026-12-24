@@ -9,19 +9,21 @@ use Illuminate\Support\Str;
 
 class DiscoverProjects extends Command
 {
-    protected $signature = 'micupanel:discover {--dir=/home/micu : The base directory to scan}';
+    protected $signature = 'micupanel:discover {--dir= : The base directory to scan (default: MICUPANEL_DISCOVER_DIR)}';
 
     protected $description = 'Auto-discover projects in a directory and add them to MicuPanel';
 
-    public function handle()
+    private const IGNORED = ['__pycache__', 'apps', 'assets', 'snap', 'vps', 'vazute', 'node_modules', 'vendor'];
+
+    public function handle(): int
     {
-        $baseDir = $this->option('dir');
+        $baseDir = rtrim((string) ($this->option('dir') ?: config('micupanel.discover_dir')), '/');
         $this->info("Scanning $baseDir for projects...");
 
         if (! is_dir($baseDir)) {
             $this->error("Directory $baseDir does not exist.");
 
-            return;
+            return self::FAILURE;
         }
 
         $dirs = array_filter(glob($baseDir.'/*'), 'is_dir');
@@ -31,19 +33,25 @@ class DiscoverProjects extends Command
         foreach ($dirs as $dir) {
             $folderName = basename($dir);
 
-            // Skip hidden, cache or the panel itself
-            if (str_starts_with($folderName, '.') || $folderName === 'micuPanel' || $folderName === '__pycache__' || $folderName === 'apps' || $folderName === 'assets' || $folderName === 'snap' || $folderName === 'vps' || $folderName === 'vazute') {
+            // Skip shared folders and the panel itself
+            if (in_array($folderName, self::IGNORED, true) || realpath($dir) === base_path()) {
                 continue;
             }
 
             $slug = Str::slug($folderName);
+
+            if ($slug === '') {
+                continue;
+            }
+
             $name = str_replace(['_', '-'], ' ', $folderName);
             $name = ucwords($name);
 
             $stack = $this->detectStack($dir);
             $repoUrl = $this->detectGitRepo($dir);
 
-            $project = Project::where('slug', $slug)->orWhere('local_path', $dir)->first();
+            $project = Project::where('local_path', $dir)->first()
+                ?? Project::where('slug', $slug)->first();
 
             if (! $project) {
                 $project = Project::create([
@@ -84,9 +92,11 @@ class DiscoverProjects extends Command
         }
 
         $this->info("Discovery complete! Added: $added, Updated: $updated.");
+
+        return self::SUCCESS;
     }
 
-    private function detectStack($dir)
+    private function detectStack(string $dir): string
     {
         $stacks = [];
         if (file_exists($dir.'/artisan')) {
@@ -135,17 +145,26 @@ class DiscoverProjects extends Command
         return implode(' + ', $stacks);
     }
 
-    private function detectGitRepo($dir)
+    private function detectGitRepo(string $dir): ?string
     {
         $configPath = $dir.'/.git/config';
         if (file_exists($configPath)) {
             $content = file_get_contents($configPath);
             preg_match('/url\s*=\s*(.+)/', $content, $matches);
             if (! empty($matches[1])) {
-                return trim($matches[1]);
+                return self::withoutCredentials(trim($matches[1]));
             }
         }
 
         return null;
+    }
+
+    /**
+     * Remotes cloned over HTTPS often embed an access token
+     * (https://user:token@host/...). Never copy it into the database.
+     */
+    public static function withoutCredentials(string $url): string
+    {
+        return preg_replace('#^([a-z][a-z0-9+.-]*://)[^/@]*@#i', '$1', $url);
     }
 }
