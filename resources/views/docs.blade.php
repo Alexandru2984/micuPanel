@@ -28,8 +28,8 @@
      {{ url('/api/projects/1/deployed') }}</pre>
 
         <h2>Locked out</h2>
-        <p>Both commands run on the server. The first sets a new password, the second turns two-factor off.</p>
-        <pre tabindex="0" class="code-block">php artisan micupanel:user you@example.com
-php artisan micupanel:user you@example.com --reset-2fa</pre>
+        <p>Both commands run on the server, as the user PHP runs under. The first sets a new password, the second turns two-factor off.</p>
+        <pre tabindex="0" class="code-block">sudo -u www-data php artisan micupanel:user you@example.com
+sudo -u www-data php artisan micupanel:user you@example.com --reset-2fa</pre>
     </div>
 </x-app-layout>

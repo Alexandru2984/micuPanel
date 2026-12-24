@@ -4,17 +4,20 @@ MicuPanel runs behind Nginx and PHP-FPM. PHP 8.4 or newer is required.
 
 ## Update an existing installation
 
-Run as the user that owns the checkout:
+Git, Composer and npm run as the owner of the checkout. Artisan runs as the
+PHP-FPM user (`www-data` here), because both write to the SQLite database, the
+log and the caches:
 
 ```bash
 cp database/database.sqlite "database/database.sqlite.bak-$(date +%Y%m%d-%H%M%S)"
-php artisan down
+sudo -u www-data php artisan down --render="errors::503"
 git pull --ff-only
+rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php
 composer install --no-dev --prefer-dist --optimize-autoloader
 npm ci && npm run build
-php artisan migrate --force
-php artisan optimize
-php artisan up
+sudo -u www-data php artisan migrate --force
+sudo -u www-data php artisan optimize
+sudo -u www-data php artisan up
 ```
 
 `composer.lock` only describes the versions; security fixes reach the server
@@ -56,8 +59,7 @@ accounts on the machine:
 ```bash
 chmod 640 .env
 chmod 660 database/database.sqlite*
-chmod 640 bootstrap/cache/config.php
-chmod 2770 database storage storage/logs
+chmod 2770 database storage storage/logs bootstrap/cache
 ```
 
 PHP-FPM needs write access to `database/`, `storage/` and `bootstrap/cache/`.
