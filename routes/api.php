@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'throttle:api', 'abilities:write'])->name('api.')->group(function () {
     Route::apiResource('projects', ProjectController::class)->only(['store', 'update', 'destroy']);
+    Route::post('/projects/{project}/deployed', [ProjectController::class, 'deployed'])->name('projects.deployed');
 });
 
 Route::middleware(['auth:sanctum', 'throttle:api', 'abilities:read'])->name('api.')->group(function () {

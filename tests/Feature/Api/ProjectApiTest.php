@@ -98,4 +98,26 @@ class ProjectApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('projects', 2);
     }
+
+    public function test_a_deployment_can_be_recorded(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
+        $project = Project::factory()->create();
+
+        $this->postJson("/api/projects/{$project->id}/deployed")->assertOk();
+        $this->assertNotNull($project->refresh()->last_deployed_at);
+        $this->assertDatabaseHas('activities', ['action' => 'project.deployed', 'project_id' => $project->id]);
+
+        Sanctum::actingAs(User::factory()->create(), ['read']);
+        $this->postJson("/api/projects/{$project->id}/deployed")->assertForbidden();
+    }
+
+    public function test_the_list_can_be_filtered(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['read']);
+        Project::factory()->create(['slug' => 'a', 'status' => 'active']);
+        Project::factory()->create(['slug' => 'b', 'status' => 'broken']);
+
+        $this->getJson('/api/projects?status=broken')->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', 'b');
+    }
 }

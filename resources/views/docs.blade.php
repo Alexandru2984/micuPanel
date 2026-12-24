@@ -1,41 +1,35 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-200 leading-tight">
-            {{ __('Documentation') }}
-        </h2>
-    </x-slot>
+<x-app-layout title="Docs">
+    <x-page-header title="Docs" subtitle="How the panel works and how to automate it" />
+    <div class="card prose-lite max-w-3xl p-5 sm:p-8 [&>h2:first-child]:mt-0">
+        <h2>What goes where</h2>
+        <ul>
+            <li><strong>Projects</strong> are the core: one entry per application or experiment.</li>
+            <li><strong>Domains, repositories, services, notes and links</strong> belong to a project and are added from its page.</li>
+            <li><strong>Tags</strong> group projects. A tag disappears once no project uses it.</li>
+        </ul>
+        <p>Never store passwords, keys or tokens in a project. Everything here is part of the exports.</p>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg border border-gray-700">
-                <div class="p-6 text-gray-100 prose prose-invert">
-                    <h1>MicuPanel Documentation</h1>
-                    <p>MicuPanel is a private, self-hosted admin panel for managing your entire VPS ecosystem, services, domains, and repositories.</p>
+        <h2>Find projects on this server</h2>
+        <p>The command below adds a project for each folder it finds and detects the stack and git remote. Credentials inside remotes are removed.</p>
+        <pre tabindex="0" class="code-block">php artisan micupanel:discover --dir=/home/you</pre>
 
-                    <h2>Data Model</h2>
-                    <ul>
-                        <li><strong>Projects</strong>: Core entity. Represents a deployed application or experiment.</li>
-                        <li><strong>Domains</strong>: Related to projects. Maps URLs to projects.</li>
-                        <li><strong>Repositories</strong>: Git repos associated with a project.</li>
-                        <li><strong>Services</strong>: Systemd, Docker, or Nginx services running a project.</li>
-                        <li><strong>Notes</strong>: General or project-specific notes.</li>
-                        <li><strong>Tags</strong>: For categorizing projects (Many-to-Many).</li>
-                    </ul>
+        <h2>Monitoring</h2>
+        <p>Turn on “Monitor the public URL” for a project and it is checked every five minutes. A site counts as down after two failed checks in a row. Responses such as 401 and 403 count as up, because the service did answer.</p>
+        <p>The scheduler has to run every minute:</p>
+        <pre tabindex="0" class="code-block">* * * * * www-data cd {{ base_path() }} && php artisan schedule:run >/dev/null 2>&1</pre>
+        <p>Set <code>MICUPANEL_ALERT_WEBHOOK</code> to be told when a site goes down or recovers. Only projects marked “Show on the public status page” appear on the <a href="{{ route('status') }}" class="text-accent underline underline-offset-2">status page</a>, with their name, link and uptime.</p>
 
-                    <h2>Security Model</h2>
-                    <p>Registration is strictly disabled. The application requires authentication for all pages except the <code>/health</code> endpoint. <strong>Do NOT store secrets, API keys, or database passwords in the project records.</strong></p>
+        <h2>API</h2>
+        <p>Create a token under <a href="{{ route('settings.tokens') }}" class="text-accent underline underline-offset-2">Settings, API tokens</a>. Requests are limited to 60 per minute.</p>
+        <pre tabindex="0" class="code-block">curl -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+     {{ url('/api/projects') }}?status=active</pre>
+        <p>Record a deployment from a script or CI job, using a token with write access:</p>
+        <pre tabindex="0" class="code-block">curl -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+     {{ url('/api/projects/1/deployed') }}</pre>
 
-                    <h2>Import/Export Format</h2>
-                    <p>Data can be exported via the API. JSON export includes all related domains, repositories, and services. CSV export provides a flat list of projects.</p>
-
-                    <h2>Limitations of v1</h2>
-                    <ul>
-                        <li>No direct shell execution.</li>
-                        <li>No log viewing capabilities.</li>
-                        <li>Read-only metadata storage.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <h2>Locked out</h2>
+        <p>Both commands run on the server. The first sets a new password, the second turns two-factor off.</p>
+        <pre tabindex="0" class="code-block">php artisan micupanel:user you@example.com
+php artisan micupanel:user you@example.com --reset-2fa</pre>
     </div>
 </x-app-layout>
