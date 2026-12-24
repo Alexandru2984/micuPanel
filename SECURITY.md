@@ -6,29 +6,33 @@ MicuPanel is a private, self-hosted admin panel. If you discover a security
 issue, please report it privately to the maintainer rather than opening a
 public issue.
 
-## Hardening built into this application
+## What the application does
 
-- **Production config** — `APP_DEBUG=false` and `APP_ENV=production` are
-  enforced; stack traces and environment values are never exposed.
-- **Authentication** — session login for the UI (public registration is
-  disabled) and Sanctum personal access tokens for the API.
-- **Authorization** — every project action goes through `ProjectPolicy`.
-- **Mass-assignment protection** — all models declare an explicit
-  `$fillable`; `$guarded = []` is never used.
-- **Input validation** — all writes go through dedicated Form Request
-  classes with strict rules (enum, slug, port range, URL).
-- **HTTP security headers** — Content-Security-Policy, HSTS, X-Frame-Options,
-  X-Content-Type-Options, Referrer-Policy, Permissions-Policy and COOP are
-  applied by middleware (and mirrored at the Nginx layer for static assets).
-- **HTTPS** — TLS via Certbot, trusted reverse-proxy headers, forced HTTPS
-  URL generation, and `Secure` + `HttpOnly` + encrypted session cookies.
-- **CSV/formula injection** — spreadsheet exports neutralise `= + - @`
-  formula triggers.
-- **Rate limiting** — API requests are limited to 60/minute per user.
-- **Dependencies** — `composer audit` runs in CI and must pass.
+- **Sign-in**: no public registration, limits per account and per address,
+  optional two-factor authentication with single-use codes. Security settings
+  and API tokens ask for the password again. Changing the password signs out
+  every other device.
+- **API**: Sanctum tokens with `read` or `write` access and an expiry date,
+  limited to 60 requests per minute.
+- **Browser**: a Content-Security-Policy without `unsafe-inline`, `unsafe-eval`
+  or third-party origins. Everything the pages load is self-hosted.
+- **Requests**: only listed proxies may set forwarded headers, and production
+  answers only for the host in `APP_URL`.
+- **Input**: every write is validated. Links must be http or https, and
+  repository addresses with embedded credentials are rejected.
+- **Monitoring**: hosts are resolved first and the request is pinned to that
+  address. Loopback, private and reserved ranges are refused.
+- **Status page**: shows the name, link and uptime of published projects only.
+- **Exports**: CSV cells that a spreadsheet would run as a formula are escaped.
+- **Dependencies**: audited in CI on every push and once a week.
 
-## Keeping it secure
+Every signed-in account can see and change everything. Only create accounts for
+people you trust with the whole panel.
 
-- Run `composer audit` and `composer update` regularly.
-- Rotate the API tokens (`php artisan micupanel:token`) periodically.
-- Keep the host (Nginx, PHP-FPM, OS packages) patched.
+## Running it safely
+
+- Do not store passwords, keys or tokens in projects or notes.
+- Run `composer install` after each update. `composer audit` without `--locked`
+  checks what is really installed.
+- Keep the database, `.env` and cached configuration unreadable for other
+  accounts on the server. See [docs/deployment.md](docs/deployment.md).

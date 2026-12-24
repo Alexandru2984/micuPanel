@@ -57,7 +57,7 @@
 
     <section id="install" class="border-t border-line bg-surface">
         <div class="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-4 py-20 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <div><h2 class="text-2xl">Install</h2><p class="mt-3 text-ink-2">You need PHP 8.3 or newer, Composer and Node.js. Data lives in a single SQLite file unless you choose another database.</p></div>
+            <div><h2 class="text-2xl">Install</h2><p class="mt-3 text-ink-2">You need PHP 8.4 or newer, Composer and Node.js. Data lives in a single SQLite file unless you choose another database.</p></div>
             <div class="min-w-0" x-data="copy">
                 <pre tabindex="0" x-ref="source" class="code-block">git clone {{ config('micupanel.repository_url') }}.git
 cd {{ basename(config('micupanel.repository_url')) }}
