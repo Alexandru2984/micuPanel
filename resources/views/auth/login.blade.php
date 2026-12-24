@@ -1,47 +1,12 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('login') }}">
+<x-guest-layout title="Sign in">
+    <h1 class="mb-6 text-2xl">Sign in</h1>
+    @if (session('status'))<p role="status" class="mb-5 rounded-lg bg-good-soft px-4 py-3 text-sm text-good">{{ session('status') }}</p>@endif
+    <form method="POST" action="{{ route('login') }}" class="space-y-5">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <x-field name="email" label="Email" type="email" required autofocus autocomplete="username" />
+        <x-field name="password" label="Password" type="password" required autocomplete="current-password" />
+        <label class="flex min-h-10 items-center gap-3 text-sm"><input type="checkbox" name="remember" class="checkbox">Keep me signed in on this device</label>
+        <button class="btn btn-primary w-full">Sign in</button>
     </form>
+    <p class="mt-5 text-center text-sm"><a href="{{ route('password.request') }}" class="text-ink-3 hover:text-ink hover:underline">Forgot your password?</a></p>
 </x-guest-layout>
