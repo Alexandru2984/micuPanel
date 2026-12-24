@@ -1,3 +1,208 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/jetbrains-mono';
+
+@plugin '@tailwindcss/forms' {
+    strategy: base;
+}
+
+@source '../views';
+@source '../js';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Follows the system unless the visitor picked a theme (see public/theme.js). */
+:root {
+    color-scheme: light dark;
+
+    --bg: light-dark(#f6f6f7, #101113);
+    --surface: light-dark(#ffffff, #18191c);
+    --sunken: light-dark(#f1f1f3, #131416);
+    --line: light-dark(#e4e4e8, #2a2b30);
+    --line-strong: light-dark(#cdced5, #3d3f46);
+    --ink: light-dark(#17181c, #f0f0f2);
+    --ink-2: light-dark(#4f525d, #b3b5be);
+    --ink-3: light-dark(#6a6d79, #8f929d);
+    --accent: light-dark(#1b64be, #84b9f3);
+    --accent-fill: light-dark(#2370cd, #2370cd);
+    --accent-soft: light-dark(#e6f0fd, #16283f);
+
+    /* Text steps clear 4.5:1 on their soft background; marks use the fills. */
+    --good: light-dark(#046b14, #4fd163);
+    --good-fill: #0aac23;
+    --good-soft: light-dark(#e3f6e6, #12291a);
+    --warn: light-dark(#855400, #fbc04a);
+    --warn-fill: #fbb315;
+    --warn-soft: light-dark(#fdf2d9, #2f2610);
+    --bad: light-dark(#b32425, #f58c8d);
+    --bad-fill: #dc3c3d;
+    --bad-soft: light-dark(#fdeaea, #361a1b);
+    --series: light-dark(#257de0, #338ced);
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}
+
+@theme inline {
+    --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-sunken: var(--sunken);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-ink-3: var(--ink-3);
+    --color-accent: var(--accent);
+    --color-accent-fill: var(--accent-fill);
+    --color-accent-soft: var(--accent-soft);
+    --color-good: var(--good);
+    --color-good-fill: var(--good-fill);
+    --color-good-soft: var(--good-soft);
+    --color-warn: var(--warn);
+    --color-warn-fill: var(--warn-fill);
+    --color-warn-soft: var(--warn-soft);
+    --color-bad: var(--bad);
+    --color-bad-fill: var(--bad-fill);
+    --color-bad-soft: var(--bad-soft);
+    --color-series: var(--series);
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 5rem;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-bg font-sans text-[0.9375rem] leading-relaxed text-ink antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+        @apply font-semibold tracking-tight;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+
+    button:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    dialog {
+        margin: auto;
+    }
+
+    ::backdrop {
+        background: rgb(0 0 0 / 0.5);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-xl border border-line bg-surface;
+    }
+
+    .btn {
+        @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:bg-sunken disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply border-transparent bg-accent-fill text-white hover:bg-[#1b64be];
+    }
+
+    .btn-danger {
+        @apply border-transparent bg-[#c22f30] text-white hover:bg-[#a52526];
+    }
+
+    .btn-quiet {
+        @apply border-transparent bg-transparent text-ink-2 hover:bg-sunken hover:text-ink;
+    }
+
+    .btn-icon {
+        @apply inline-flex size-10 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-sunken hover:text-ink;
+    }
+
+    /* 16px on phones, otherwise iOS zooms into focused fields. */
+    .input {
+        @apply block min-h-10 w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-3 focus:border-accent focus:ring-1 focus:ring-accent sm:text-sm;
+    }
+
+    .input[aria-invalid='true'] {
+        @apply border-bad;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+    }
+
+    .checkbox {
+        @apply size-4.5 shrink-0 rounded border-line-strong bg-surface text-accent-fill focus:ring-accent focus:ring-offset-0;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+    }
+
+    .nav-item {
+        @apply flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink;
+    }
+
+    .nav-item[aria-current='page'] {
+        @apply bg-accent-soft text-accent;
+    }
+
+    .section-title {
+        @apply text-base font-semibold text-ink;
+    }
+
+    .kbd {
+        @apply rounded border border-line bg-sunken px-1.5 py-0.5 font-mono text-[0.6875rem] text-ink-3;
+    }
+
+    .prose-lite {
+        @apply space-y-4 text-ink-2 [&_code]:rounded [&_code]:bg-sunken [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.8125rem] [&_code]:text-ink [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-ink [&_ul]:space-y-1.5;
+    }
+
+    .code-block {
+        @apply overflow-x-auto rounded-lg border border-line bg-sunken p-4 font-mono text-[0.8125rem] leading-relaxed text-ink;
+    }
+
+    .toast {
+        animation: toast-in 0.2s ease-out;
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
