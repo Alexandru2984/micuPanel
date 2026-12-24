@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Service extends Model
 {
+    use RecordsActivity;
+
     public const TYPES = ['systemd', 'docker', 'nginx', 'php-fpm', 'other'];
 
     protected $fillable = [
@@ -29,5 +32,10 @@ class Service extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function activityLabel(): string
+    {
+        return $this->service_name;
     }
 }
