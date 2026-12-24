@@ -1,12 +1,9 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\HealthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/health', HealthController::class)->name('health');
 
 Route::redirect('/', '/dashboard');
 
