@@ -29,7 +29,7 @@ class ExportController extends Controller
 
         return response()->streamDownload(function () use ($columns) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, $columns);
+            fputcsv($out, $columns, escape: '');
 
             Project::orderBy('id')->chunk(200, function ($projects) use ($out) {
                 foreach ($projects as $project) {
@@ -39,7 +39,7 @@ class ExportController extends Controller
                         $this->csvSafe($project->slug),
                         $this->csvSafe($project->status),
                         $this->csvSafe($project->environment),
-                    ]);
+                    ], escape: '');
                 }
             });
 
@@ -56,7 +56,7 @@ class ExportController extends Controller
     {
         $value = (string) $value;
 
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r", "\n"], true)) {
             return "'".$value;
         }
 

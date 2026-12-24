@@ -13,10 +13,14 @@ use Illuminate\Support\Facades\Route;
 | Issue a token with: php artisan micupanel:token you@example.com
 */
 
-Route::middleware(['auth:sanctum', 'throttle:api'])->name('api.')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api', 'abilities:write'])->name('api.')->group(function () {
+    Route::apiResource('projects', ProjectController::class)->only(['store', 'update', 'destroy']);
+});
+
+Route::middleware(['auth:sanctum', 'throttle:api', 'abilities:read'])->name('api.')->group(function () {
     Route::get('/user', AccountController::class);
 
-    Route::apiResource('projects', ProjectController::class);
+    Route::apiResource('projects', ProjectController::class)->only(['index', 'show']);
 
     Route::get('/stats', StatsController::class);
     Route::get('/tags', [CatalogController::class, 'tags']);

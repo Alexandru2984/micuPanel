@@ -20,7 +20,7 @@ class ProjectApiTest extends TestCase
 
     public function test_token_user_can_list_projects(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
         Project::factory()->count(3)->create();
 
         $this->getJson('/api/projects')
@@ -31,7 +31,7 @@ class ProjectApiTest extends TestCase
 
     public function test_can_create_a_project(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
 
         $this->postJson('/api/projects', [
             'name' => 'Demo Project',
@@ -47,7 +47,7 @@ class ProjectApiTest extends TestCase
 
     public function test_create_is_validated(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
 
         $this->postJson('/api/projects', [
             'name' => '',
@@ -61,7 +61,7 @@ class ProjectApiTest extends TestCase
 
     public function test_can_show_update_and_delete_a_project(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
         $project = Project::factory()->create();
 
         $this->getJson("/api/projects/{$project->id}")
@@ -78,7 +78,7 @@ class ProjectApiTest extends TestCase
 
     public function test_csv_export_neutralises_formula_injection(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
         Project::factory()->create(['name' => '=cmd|calc', 'slug' => 'evil-one']);
 
         $response = $this->get('/api/export/projects.csv');
@@ -91,7 +91,7 @@ class ProjectApiTest extends TestCase
 
     public function test_stats_endpoint_returns_counts(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->create(), ['read', 'write']);
         Project::factory()->count(2)->create();
 
         $this->getJson('/api/stats')
