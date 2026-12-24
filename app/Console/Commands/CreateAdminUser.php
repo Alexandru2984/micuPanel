@@ -10,18 +10,18 @@ use Illuminate\Validation\Rules\Password;
 
 class CreateAdminUser extends Command
 {
-    protected $signature = 'micupanel:user {email} {--name=Admin} {--password=}';
+    protected $signature = 'micupanel:user {email} {--name=Admin} {--password= : Visible in the shell history and process list; prefer the prompt}';
 
     protected $description = 'Create or update the MicuPanel login user (registration is disabled)';
 
     public function handle(): int
     {
         $email = $this->argument('email');
-        $password = $this->option('password') ?: $this->secret('Password (min 8 characters)');
+        $password = $this->option('password') ?: $this->secret('Password (min 12 characters)');
 
         $validator = Validator::make(
             ['email' => $email, 'password' => $password],
-            ['email' => ['required', 'email'], 'password' => ['required', Password::min(8)]],
+            ['email' => ['required', 'email'], 'password' => ['required', Password::defaults()]],
         );
 
         if ($validator->fails()) {
